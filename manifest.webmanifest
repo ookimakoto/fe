@@ -1,0 +1,16 @@
+{
+  "name": "基本情報 科目A 過去問",
+  "short_name": "基本情報A",
+  "description": "自分の勉強用の過去問アプリ",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1D1736",
+  "theme_color": "#1D1736",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

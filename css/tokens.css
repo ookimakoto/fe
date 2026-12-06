@@ -1,0 +1,95 @@
+/* デザイントークン（CSS 変数）。単語カード（app/css/tokens.css、replica/design/2026-12-02_tokens.json）の「暗いポップ」をそのまま使い、
+   差し色（accent）だけ黄緑にした（単語カードの青・ジョブパスのオレンジと見分けるため）。ジョブパス（2026-12-05）の作りを使い回した。2026-12-06 */
+
+:root {
+  color-scheme: dark;
+
+  /* 色（役割） */
+  --color-bg: #1D1736;
+  --color-bg-dot: #2C2452;        /* 背景の点の模様 */
+  --color-surface: #2A2250;
+  --color-surface-2: #372D66;
+  --color-border: #4A3F84;
+  --color-border-input: #8E82C4;
+  --color-text: #FFF7FC;
+  --color-text-muted: #CDC2EC;
+  --color-on-accent: #1D1736;     /* 明るい色のボタンの上の文字（暗い色） */
+  --color-danger: #FF6E9C;
+  --color-danger-strong: #FF5C8F;
+  --color-danger-soft: #4A2250;
+  --color-success: #6FF0B4;
+  --color-success-soft: #1F4A4A;
+  --color-success-line: #2E7A6A;
+  --color-warning: #FFC94A;
+  --color-warning-soft: #4A3A2A;
+  --color-warning-line: #8A6A2A;
+  --color-pop: #FF7FD0;           /* バーの色の流れの先 */
+  --color-shadow-pop: #14102A;    /* ずらした影の色 */
+  --color-scrim: rgba(13, 9, 30, .74);
+  --color-veil: rgba(29, 23, 54, .35);  /* 答えが出たあとに選択肢を覆う幕（色は bg）。単語カードは 45% だが、解説と見比べて選択肢の文を読み返すので少し薄くした */
+  --color-paper: #FFFFFF;         /* PDF から切り出した図の下地（図は白地に黒） */
+
+  /* 差し色（黄緑）。暗い文字（on-accent）との差・背景との差は、どちらも 13:1 ほど */
+  --color-accent: #C9F36B;
+  --color-accent-strong: #C9F36B;
+  --color-accent-soft: #3E4A3A;
+
+  /* 文字（Higure Web = ひぐれゴシック。css/fonts.css） */
+  --font-sans: "Higure Web", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic UI", Meiryo, system-ui, sans-serif;
+  --font-mono: ui-monospace, Consolas, monospace;
+  /* 数字の幅がそろう字体（残り時間・何問目）。iPhone は SF Pro Rounded、Windows は Segoe UI。日本語の字はひぐれゴシックになる */
+  --font-num: ui-rounded, "SF Pro Rounded", "Segoe UI", var(--font-sans);
+  --text-xs: 12px;      --leading-xs: 16px;
+  --text-sm: 14px;      --leading-sm: 20px;
+  --text-base: 16px;    --leading-base: 24px;
+  /* 問題文・選択肢・解説。iPhone の本文の標準の大きさ（17pt）に合わせ、長い文を読むので行間は 1.7 倍（2026-12-06。前は 16px・27px） */
+  --text-q: 17px;       --leading-q: 29px;
+  --text-lg: 20px;      --leading-lg: 30px;
+  --text-xl: 28px;      --leading-xl: 36px;
+  --text-display: 40px; --leading-display: 48px;
+  --text-hero: 64px;    --leading-hero: 64px;   /* 結果の点数 */
+
+  /* 余白（4px 刻み） */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 48px;
+
+  /* 角丸・影・動き */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 26px;
+  --radius-pill: 999px;
+  --shadow-pop-sm: 0 3px 0 var(--color-shadow-pop);   /* ボタン・欄（押すと消えて下がる） */
+  --shadow-pop: 0 5px 0 var(--color-shadow-pop);      /* カード */
+  --shadow-lift: 0 12px 28px rgba(8, 5, 20, .55);
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-toast: 4000ms;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+
+  /* レイアウト */
+  --max-width: 640px;
+  --bottom-nav-height: 64px;
+  --run-bar-height: 64px;   /* 問題の画面の下の「前・次」の帯 */
+  --tap-target-min: 44px;
+  --edge-gutter: 16px;      /* iPhone の「戻る」スワイプとぶつからない余白 */
+  --zoom-width: 680px;      /* 図を大きく見るときの幅（図の文字がおよそ 15px になる） */
+}
+
+/* 文字を大きくする設定（データの画面） */
+:root[data-font="large"] {
+  --text-q: 19px;       --leading-q: 32px;
+}
+
+/* 動きを減らす設定の人には、アニメーションをなくす */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+  }
+}

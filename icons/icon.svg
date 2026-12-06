@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- 基本情報の過去問のアイコン（自分で描いたもの）：問題用紙と、黄緑の丸の中の「A」。ジョブパス（オレンジのチェック）と見分けるため -->
+  <rect width="512" height="512" fill="#1D1736"/>
+  <rect x="128" y="96" width="248" height="312" rx="30" fill="#FFFFFF"/>
+  <rect x="168" y="150" width="168" height="22" rx="11" fill="#C9C3E0"/>
+  <rect x="168" y="200" width="132" height="22" rx="11" fill="#C9C3E0"/>
+  <rect x="168" y="250" width="150" height="22" rx="11" fill="#C9C3E0"/>
+  <rect x="168" y="300" width="96" height="22" rx="11" fill="#C9C3E0"/>
+  <circle cx="350" cy="364" r="86" fill="#C9F36B" stroke="#1D1736" stroke-width="14"/>
+  <path d="M312 408 L350 318 L388 408 M326 378 L374 378" fill="none" stroke="#1D1736" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
