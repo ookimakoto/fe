@@ -4,7 +4,7 @@
 // 消すのも自分の名前（fe-v… と fefonts-…）だけ。単語カードは wc- と fonts-、ジョブパスは jp- と jpfonts- で始まる名前を消すので、その名前は使わない。
 // Supabase など外への通信には手を出さない。問題集はここには入らない（IndexedDB に入る）。
 
-const VERSION = 'fe-v0.1.0';
+const VERSION = 'fe-v0.1.1';
 // フォントは大きいので版ごとに取り直さない。使った分だけ別の入れ物に入れておく
 const FONT_CACHE = 'fefonts-1';
 const FILES = [

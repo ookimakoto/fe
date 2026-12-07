@@ -456,9 +456,17 @@ async function confirmFinish() {
   if (v === 'ok') await finishExam();
 }
 
+/** 採点して保存している間は true（2 回押しても結果を 2 件にしない） */
+let finishing = false;
+
 async function finishExam() {
-  if (!run || run.kind !== 'exam' || !run.examId) return;
-  const r = run;
+  if (finishing || !run || run.kind !== 'exam' || !run.examId) return;
+  finishing = true;
+  try { await saveExamResult(run); } finally { finishing = false; }
+}
+
+/** @param {Run} r */
+async function saveExamResult(r) {
   const exam = bank.exam(r.examId ?? '');
   if (!exam) return;
   const answers = { ...r.answers };
@@ -494,7 +502,9 @@ function tick() {
   }
   els.timer.textContent = `時間切れ +${mmss(-left / 1000)}`;
   els.timer.className = 'timer is-over';
-  if (!run.askedTimeUp) {
+  // ほかのダイアログ（採点する？・問題の一覧）や図の拡大が開いている間は、時間切れのお知らせを待つ。
+  // 重ねて出すと、採点したあとも下のダイアログが結果の画面に残る（2026-12-07 に直した）
+  if (!run.askedTimeUp && !overlayOpen()) {
     run.askedTimeUp = true;
     saveActive();
     timeUp();

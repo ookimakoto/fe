@@ -192,7 +192,13 @@ async function syncBank() {
   const localFig = meta?.figs ?? {};
   const needEx = /** @type {any[]} */ (ex.data).filter((r) => localEx.get(r.exam_id) !== r.rev).map((r) => String(r.exam_id));
   const needFig = /** @type {any[]} */ (fg.data).filter((r) => localFig[r.fig_id] !== r.rev).map((r) => String(r.fig_id));
-  if (!needEx.length && !needFig.length) return;
+  // サーバーから消えた回・図（ほかの端末で減らして取り込み直したとき）は、この端末からも消す。
+  // サーバーが空のとき（まだ誰も送っていない）は、端末の問題集を消さない
+  const serverEx = new Set(/** @type {any[]} */ (ex.data).map((r) => String(r.exam_id)));
+  const serverFig = new Set(/** @type {any[]} */ (fg.data).map((r) => String(r.fig_id)));
+  const removeExamIds = serverEx.size ? [...localEx.keys()].filter((id) => !serverEx.has(id)) : [];
+  const removeFigIds = serverEx.size ? Object.keys(localFig).filter((id) => !serverFig.has(id)) : [];
+  if (!needEx.length && !needFig.length && !removeExamIds.length && !removeFigIds.length) return;
   const total = needEx.length + needFig.length;
   let done = 0;
   /** @type {import('./bank.js').Exam[]} */
@@ -211,8 +217,20 @@ async function syncBank() {
     for (const row of /** @type {any[]} */ (r.data)) figures[row.fig_id] = { mime: row.mime, w: row.w, h: row.h, rev: row.rev, data: row.data };
     done += ids.length;
   }
-  await bank.mergeFromServer({ generated: '', exams, figures });
+  await bank.mergeFromServer({ generated: '', exams, figures, removeExamIds, removeFigIds });
   await db.askPersist();
+}
+
+/**
+ * 端末の問題集にない回・図を、サーバーから消す（取り込み直しで減ったとき。残すと次の同期でこの端末に戻ってくる）
+ * @param {'fe_exams'|'fe_figures'} table @param {'exam_id'|'fig_id'} col @param {Set<string>} keep
+ */
+async function removeStale(table, col, keep) {
+  if (!keep.size) return; // 端末が空のときは、サーバーを消さない
+  const c = client();
+  const r = check(await c.from(table).select(col));
+  const stale = /** @type {any[]} */ (r.data).map((row) => String(row[col])).filter((id) => !keep.has(id));
+  for (const ids of chunk(stale, 100)) check(await c.from(table).delete().in(col, ids));
 }
 
 async function uploadBank() {
@@ -249,6 +267,8 @@ async function uploadBank() {
     if (size > 800_000) await flush();
   }
   await flush();
+  await removeStale('fe_exams', 'exam_id', new Set(exams.map((e) => e.id)));
+  await removeStale('fe_figures', 'fig_id', new Set(figIds));
   await bank.markUploaded();
 }
 

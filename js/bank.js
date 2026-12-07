@@ -150,7 +150,10 @@ export async function figureUrl(id) {
 
 // ---------------------------------------------------------------- 取り込み
 
-const ID_RE = /^[a-z0-9-]{1,60}$/;
+// 長さはサーバーの表（replica/2026-12-06_schema.sql）の決まりに合わせる：回と問題は 40 字まで、図は 60 字まで。
+// ちがうと、取り込みは通るのに、サーバーに送るところで止まる
+const ID_RE = /^[a-z0-9-]{1,40}$/;
+const FIG_ID_RE = /^[a-z0-9-]{1,60}$/;
 
 /**
  * 問題集のファイルの中身を確かめる
@@ -181,7 +184,7 @@ export function validate(json) {
   }
   for (const [id, f] of Object.entries(figures)) {
     const fig = /** @type {any} */ (f);
-    if (!ID_RE.test(id) || typeof fig?.data !== 'string' || !/^image\/(png|jpeg|webp)$/.test(fig.mime)) return { ok: false, error: `図（${id}）の形が正しくありません` };
+    if (!FIG_ID_RE.test(id) || typeof fig?.data !== 'string' || !/^image\/(png|jpeg|webp)$/.test(fig.mime)) return { ok: false, error: `図（${id}）の形が正しくありません` };
   }
   if (!questions) return { ok: false, error: '問題が入っていません' };
   return { ok: true, exams: json.exams, figures, generated: String(json.generated ?? ''), questions };
@@ -225,8 +228,8 @@ export async function markUploaded() {
 }
 
 /**
- * サーバーから受け取った回・図を足す・入れ替える（sync.js から）
- * @param {{ generated: string, exams: Exam[], figures: Record<string, Figure>, removeExamIds?: string[] }} v
+ * サーバーから受け取った回・図を足す・入れ替える・消す（sync.js から）
+ * @param {{ generated: string, exams: Exam[], figures: Record<string, Figure>, removeExamIds?: string[], removeFigIds?: string[] }} v
  */
 export async function mergeFromServer(v) {
   const cur = st.meta ?? { generated: '', exams: [], figs: {}, dims: {}, pendingUpload: false, updatedAt: '' };
@@ -236,18 +239,23 @@ export async function mergeFromServer(v) {
   for (const e of v.exams) { entries.push([`exam:${e.id}`, e]); examRevs.set(e.id, e.rev); }
   for (const id of v.removeExamIds ?? []) examRevs.delete(id);
   const figs = { ...cur.figs };
+  const dims = { ...cur.dims, ...dimsOf(v.figures) };
   for (const [id, f] of Object.entries(v.figures)) { entries.push([`fig:${id}`, f]); figs[id] = f.rev; }
+  for (const id of v.removeFigIds ?? []) { delete figs[id]; delete dims[id]; }
   // 回の並びは、新しい回が先（id の大きい順）
   const order = [...examRevs.keys()].sort((a, b) => b.localeCompare(a));
   /** @type {BankMeta} */
   const meta = {
     generated: v.generated || cur.generated,
     exams: order.map((id) => ({ id, rev: examRevs.get(id) ?? '' })),
-    figs, dims: { ...cur.dims, ...dimsOf(v.figures) }, pendingUpload: false, updatedAt: new Date().toISOString(),
+    figs, dims, pendingUpload: false, updatedAt: new Date().toISOString(),
   };
   entries.push(['bank:meta', meta]);
-  await db.setMany(entries, (v.removeExamIds ?? []).map((id) => `exam:${id}`));
-  for (const id of Object.keys(v.figures)) st.figCache.delete(id);
+  await db.setMany(entries, [
+    ...(v.removeExamIds ?? []).map((id) => `exam:${id}`),
+    ...(v.removeFigIds ?? []).map((id) => `fig:${id}`),
+  ]);
+  for (const id of [...Object.keys(v.figures), ...(v.removeFigIds ?? [])]) st.figCache.delete(id);
   await load();
 }
 

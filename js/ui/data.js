@@ -109,7 +109,7 @@ async function onFile(input) {
   const had = bank.hasBank();
   const ans = await openDialog({
     title: '問題集を取り込む？',
-    body: `${v.exams.length} 回・${v.questions} 問。${had ? '今の問題集と入れ替えるよ（答えの記録はそのまま残る）。' : ''}`,
+    body: `${v.exams.length} 回・${v.questions} 問。${had ? '今の問題集と入れ替えるよ。ログインしていれば、サーバーとほかの端末の問題集も入れ替わる（このファイルにない回は消える。答えの記録はそのまま残る）。' : ''}`,
     actions: [{ label: 'やめる', value: 'no' }, { label: '取り込む', value: 'yes', variant: 'primary', autofocus: true }],
   });
   if (ans !== 'yes') return;
